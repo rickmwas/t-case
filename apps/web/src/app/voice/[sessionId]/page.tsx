@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
-import { API_URL } from "@/lib/api";
 
 // LiveKit components — dynamically imported so the bundle stays small when
 // the voice page is never visited.
@@ -28,7 +27,6 @@ interface RoomToken {
 type ConnectionState = "idle" | "consent" | "connecting" | "connected" | "error" | "ended";
 
 export default function VoiceSessionPage() {
-  const { sessionId } = useParams<{ sessionId: string }>();
   const router = useRouter();
   const { authorizedRequest, user, loading } = useAuth();
   const [state, setState] = useState<ConnectionState>("idle");
@@ -110,7 +108,7 @@ export default function VoiceSessionPage() {
             <li>This call may be recorded for case support under the Data Protection Act, 2019.</li>
             <li>You will be asked to verify your identity using your complaint reference and OTP.</li>
             <li>The assistant cannot give legal advice or make case decisions.</li>
-            <li>You may end the call at any time by saying "end call" or closing this page.</li>
+            <li>You may end the call at any time by saying &ldquo;end call&rdquo; or closing this page.</li>
           </ul>
           <div className="voice-actions">
             <button className="button button-primary" onClick={fetchToken}>
@@ -187,7 +185,7 @@ export default function VoiceSessionPage() {
             <h1 className="voice-title">Call in progress</h1>
             <p className="muted-copy">
               The TerraCase voice assistant is active. Speak clearly and
-              follow the assistant's instructions.
+              follow the assistant&apos;s instructions.
             </p>
             <p className="muted-copy voice-hint">
               You will be asked for your complaint reference and the 6-digit

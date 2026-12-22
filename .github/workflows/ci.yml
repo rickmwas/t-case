@@ -9,10 +9,31 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  api:
-    name: API (Migrations & Pytest)
+  hygiene:
+    name: Repository Hygiene
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify open-source governance files & no tracked secrets
+        run: |
+          for file in LICENSE NOTICE SECURITY.md CODE_OF_CONDUCT.md README.md CONTRIBUTING.md; do
+            test -f "$file" || { echo "Missing required file: $file"; exit 1; }
+          done
+          if git ls-files | grep -E '(^|/)\.env$|\.demo-accounts\.txt$|\.(pem|key)$'; then
+            echo "Sensitive file tracked in Git!"
+            exit 1
+          fi
+
+  api:
+    name: API (Migrations, Unit & Postgres Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/api
@@ -30,11 +51,23 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     env:
       DATABASE_URL: postgresql+asyncpg://terracase:terracase@localhost:5432/terracase
       TEST_DATABASE_URL: sqlite+aiosqlite:///./terracase-test.db
-      JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET_KEY: ci-test-secret-key-not-for-production-32-chars
       APP_CORS_ORIGINS: http://localhost:3000
+      AI_EMBEDDING_PROVIDER: local_hash
+      VOICE_REAL_MODE: "false"
     steps:
       - uses: actions/checkout@v4
 
@@ -47,23 +80,24 @@ jobs:
       - name: Install API dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Run Alembic migrations & schema check
+      - name: Run Alembic migrations & schema parity check
         run: |
           alembic upgrade head
           alembic check
 
-      - name: Run unit tests (SQLite)
+      - name: Run unit tests (SQLite / offline)
         run: pytest -q -m "not postgres"
 
-      - name: Run PostgreSQL integration tests
+      - name: Run PostgreSQL + pgvector integration tests
         env:
           REQUIRE_POSTGRES_TESTS: "1"
           POSTGRES_TEST_DATABASE_URL: postgresql+asyncpg://terracase:terracase@localhost:5432/terracase
         run: pytest -q -m postgres
 
   web:
-    name: Web (Test, Lint, Typecheck, Build)
+    name: Web (Unit Tests, Lint, Typecheck, Build)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       NEXT_PUBLIC_API_URL: http://localhost:8000
     steps:

@@ -50,7 +50,13 @@ async def create_job(db_session, provider=None, **overrides):
     return orchestrator, job
 
 
-def test_call_eligibility_rejects_non_synthetic_and_unconsented_calls():
+def test_call_eligibility_rejects_non_synthetic_and_unconsented_calls(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setattr(
+        "app.core.config.get_settings",
+        lambda: Settings(_env_file=None, voice_real_mode=False),
+    )
     with pytest.raises(VoiceEligibilityError, match="synthetic"):
         check_call_eligibility(
             purpose="callback",
