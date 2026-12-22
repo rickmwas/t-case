@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🏛️ TerraCase
+<img src="docs/assets/terracase-logo.svg" alt="TerraCase Logo" width="420" />
+
+<br />
 
 **AI-assisted complaints management, investigation, and ADR platform**  
 Open-source civic legal infrastructure — originally built for the **Advocates Complaints Commission of Kenya** workflow  
@@ -119,14 +121,24 @@ The AI layer is an assistance layer, not a decision layer. A RAG-grounded triage
 
 | Portal | Role | Capability |
 |---|---|---|
-| 🧑‍⚖️ `/complainant` | Complainant | Submit complaints, upload evidence, track status, view financials, join voice calls |
-| 📋 `/registry` | Registry Officer | Review queue, assess completeness, register cases, assign investigators |
-| 🔍 `/investigator` | Investigator | Notes, findings, interviews, briefings, RAG evidence search |
-| ⚖️ `/adr` | ADR Officer | Referrals, sessions, settlement agreements, party consent |
-| 🏦 `/finance` | Finance Officer | Obligations, instalments, transactions, reconciliation |
-| 🧑‍💼 `/advocate` | Advocate | Assigned cases, case responses |
-| 🛠️ `/admin` | Administrator | User management, audit log, jobs, system status |
-| 📊 `/reports` | Huduma Staff + Admin | Complaint/case aggregates, financial summaries |
+| `/complainant` | Complainant | Submit complaints, upload evidence, track status, view financials, join voice calls |
+| `/registry` | Registry Officer | Review queue, assess completeness, register cases, assign investigators |
+| `/investigator` | Investigator | Notes, findings, interviews, briefings, RAG evidence search |
+| `/adr` | ADR Officer | Referrals, sessions, settlement agreements, party consent |
+| `/finance` | Finance Officer | Obligations, instalments, transactions, reconciliation |
+| `/advocate` | Advocate | Assigned cases, case responses |
+| `/admin` | Administrator | User management, audit log, jobs, system status |
+| `/reports` | Huduma Staff + Admin | Complaint/case aggregates, financial summaries |
+
+---
+
+## Interface preview
+
+| Registry Dashboard | Investigator Dashboard |
+|---|---|
+| ![Registry Dashboard](docs/assets/dashboard-registry.png) | ![Investigator Dashboard](docs/assets/dashboard-investigator.png) |
+| **ADR Mediation Dashboard** | **Administration Dashboard** |
+| ![ADR Dashboard](docs/assets/dashboard-adr.png) | ![Admin Dashboard](docs/assets/dashboard-admin.png) |
 
 ---
 
@@ -214,6 +226,25 @@ Kenya Data Protection Act compliance: disclosure is mandatory at call start, con
 ---
 
 ## Technology stack
+
+<div align="center">
+
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![WebRTC](https://img.shields.io/badge/LiveKit_WebRTC-333333?style=for-the-badge&logo=webrtc&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
+
+<br />
 
 | Layer | Technology | Notes |
 |---|---|---|
@@ -442,8 +473,8 @@ Report security vulnerabilities privately per **[SECURITY.md](SECURITY.md)** —
 ---
 
 Built and maintained by **dev mwangi ([@rickmwas](https://github.com/rickmwas))**  
-🏢 Sponsored by **TerraSept Solutions** — building civic infrastructure for East Africa  
-📧 [cto@terraseptsolutions.com](mailto:cto@terraseptsolutions.com)
+Sponsored by **TerraSept Solutions** — building civic infrastructure for East Africa  
+Contact: [cto@terraseptsolutions.com](mailto:cto@terraseptsolutions.com)
 
 *Licensed under the [Apache License 2.0](LICENSE) · See [NOTICE](NOTICE).*  
 *AI outputs are unverified assistance. Human review is required for all institutional decisions.*
