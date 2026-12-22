@@ -301,14 +301,14 @@ Terracase/
 │
 ├── docs/
 │   ├── runbook.md                  ← Start here for local dev + going live
-│   ├── implementation-plan.md      Track 1–6 implementation tasks
-│   ├── sprint-tracks-1-to-4.md     Tracks 1–4 completion record
-│   ├── sprint-tracks-5-6.md        Tracks 5–6 (RAG + Voice) plan
-│   ├── wave-v-implementation.md    Voice agent design decisions
-│   ├── architecture.md
-│   ├── security.md
-│   ├── workflows.md
-│   └── legal-corpus/               Advocates Act excerpts, ACC procedure notes
+│   ├── developer-setup.md          Local development environment guide
+│   ├── architecture.md             System design and component decisions
+│   ├── api-documentation.md        API endpoints and auth overview
+│   ├── database-design.md          PostgreSQL schema and invariants
+│   ├── security.md                 Threat model, controls, known risks
+│   ├── workflows.md                Complaint lifecycle and role boundaries
+│   ├── assets/                     Brand logo and dashboard screenshots
+│   └── legal-corpus/               Institutional legal corpus fixtures
 │
 ├── docker-compose.yml              postgres · redis · api · worker · web
 │                                   livekit · voice-agent · kokoro (profile)
@@ -445,11 +445,12 @@ A minimal production VPS (2 vCPU, 4 GB RAM, Ubuntu 24.04) costs approximately **
 | Document | Description |
 |---|---|
 | [docs/runbook.md](docs/runbook.md) | Local dev, Docker Compose, voice agent, going live, ops, troubleshooting |
-| [docs/implementation-plan.md](docs/implementation-plan.md) | Track 1–6 task breakdown and progress |
+| [docs/developer-setup.md](docs/developer-setup.md) | Step-by-step local developer environment setup |
 | [docs/architecture.md](docs/architecture.md) | System design and component decisions |
+| [docs/api-documentation.md](docs/api-documentation.md) | REST API overview, authentication, and conventions |
+| [docs/database-design.md](docs/database-design.md) | PostgreSQL + pgvector data model and invariants |
 | [docs/security.md](docs/security.md) | Threat model, controls, known risks |
 | [docs/workflows.md](docs/workflows.md) | Complaint lifecycle and role boundaries |
-| [docs/wave-v-implementation.md](docs/wave-v-implementation.md) | Voice agent design and stack decisions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branch policy, ownership areas, PR process |
 
 ---
