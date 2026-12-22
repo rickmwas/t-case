@@ -1,6 +1,6 @@
 # Contributing to TerraCase
 
-Thank you for helping improve TerraCase. This guide describes repository conventions and suggested areas of responsibility; it does not assign individual roles or grant access to confidential ACC data.
+Thank you for helping improve TerraCase! TerraCase is open-source software licensed under the **Apache License 2.0** ([LICENSE](LICENSE)), maintained by **[@rickmwas](https://github.com/rickmwas)** and sponsored by **TerraSept Solutions**. All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development principles
 
@@ -63,7 +63,7 @@ AI output must be distinguished from evidence and human decisions. Do not send s
 Use the protected `main` branch as the stable integration target. Create short-lived branches using `feature/`, `fix/`, `docs/`, `test/` or `chore/` prefixes.
 
 ```bash
-git clone https://github.com/okech-michael/Terracase.git
+git clone https://github.com/rickmwas/Terracase.git
 cd Terracase
 git switch main
 git pull --ff-only origin main

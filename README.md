@@ -2,15 +2,16 @@
 
 # 🏛️ TerraCase
 
-**AI-assisted complaints management and investigation platform**  
-Built for the **Advocates Complaints Commission of Kenya**
+**AI-assisted complaints management, investigation, and ADR platform**  
+Open-source civic legal infrastructure — originally built for the **Advocates Complaints Commission of Kenya** workflow  
+Maintained by **[@rickmwas](https://github.com/rickmwas)** · Sponsored by **TerraSept Solutions**
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776ab?logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+pgvector-4169e1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-orange?logo=webrtc&logoColor=white)](https://livekit.io)
-[![License](https://img.shields.io/badge/license-Proprietary-red)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-194%20passing-brightgreen)](apps/api/tests)
 
 ---
@@ -25,9 +26,7 @@ all in a single role-aware application.*
 
 ## What TerraCase does
 
-The Advocates Complaints Commission handles every formal complaint filed against an advocate in Kenya. That lifecycle — from a complainant uploading a retainer agreement to an ADR officer recording a settlement — has historically lived across email threads, shared folders, and institutional memory.
-
-TerraCase replaces that with a structured, auditable, AI-augmented platform. Every stage is modelled as a first-class domain object. Every state transition is recorded. Every document is extracted, embedded, and made searchable. The system enforces one active investigator per case, one accepted settlement per referral, and one audit log entry per mutation — not as application rules but as database invariants.
+Public-interest ombudsmen, bar associations, regulatory commissions, and legal-aid bodies handle formal complaints across email threads, shared folders, and institutional memory. **TerraCase** replaces that with a structured, auditable, AI-augmented case-management platform (originally designed around the **Advocates Complaints Commission of Kenya** workflow). Every stage is modelled as a first-class domain object. Every state transition is recorded. Every document is extracted, embedded, and made searchable. The system enforces one active investigator per case, one accepted settlement per referral, and one audit log entry per mutation — not as application rules but as database invariants.
 
 The AI layer is an assistance layer, not a decision layer. A RAG-grounded triage assessment surfaces relevant statutory provisions and flags missing information. An investigator's briefing is generated from indexed evidence, not from a model's training data. Every AI output is labelled `verified: false` and held for human review.
 
@@ -288,31 +287,49 @@ Terracase/
 
 ---
 
-## Quick start
+## Quick start (5 minutes)
 
-> Full instructions including going-live steps are in **[docs/runbook.md](docs/runbook.md)**.
+> New to TerraCase? Pick **Path A** to try the full app in containers, or **Path B** if you want hot-reload for coding. Full operational details are in **[docs/runbook.md](docs/runbook.md)** and **[docs/developer-setup.md](docs/developer-setup.md)**.
 
-### 1. Start infrastructure
+### Path A — Full stack via Docker Compose (fastest for new users)
+
+```bash
+git clone https://github.com/rickmwas/Terracase.git
+cd Terracase
+cp .env.example .env              # PowerShell: Copy-Item .env.example .env
+# Edit .env and set a random JWT_SECRET_KEY (32+ chars), e.g. via: openssl rand -hex 32
+
+docker compose up -d postgres redis api worker web
+docker compose exec api alembic upgrade head
+docker compose exec api python -m app.scripts.seed_demo
+```
+
+Open **http://localhost:3000** and sign in with any of the 8 seeded demo roles written to `apps/api/.demo-accounts.txt` (or create your own admin with `docker compose exec api python -m app.scripts.bootstrap_admin`).
+
+### Path B — Local development (hot reload for contributors)
+
+#### 1. Start infrastructure
 
 ```bash
 docker compose up -d postgres redis
+# Exposes Postgres+pgvector on localhost:5433 and Redis on localhost:6380
 ```
 
-### 2. Set up the API
+#### 2. Set up and run the API + worker
 
 ```bash
 cd apps/api
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env              # edit .env — set JWT_SECRET_KEY at minimum
+cp .env.example .env              # set JWT_SECRET_KEY (matches port 5433 / 6380)
 alembic upgrade head
-python -m app.scripts.bootstrap_admin
+python -m app.scripts.seed_demo   # creates 8 demo role accounts in .demo-accounts.txt
 python -m app.scripts.seed_institutional_corpus
 python -m app.worker &            # background worker (downloads ~150MB FastEmbed on first run)
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. Start the frontend
+#### 3. Start the frontend
 
 ```bash
 # From repo root
@@ -327,7 +344,7 @@ npm run dev:web
 | Interactive docs | http://localhost:8000/docs |
 | Health | http://localhost:8000/api/v1/health |
 
-### 4. (Optional) Start the voice stack
+#### 4. (Optional) Start the voice stack
 
 ```bash
 docker compose up -d livekit
@@ -406,13 +423,17 @@ A minimal production VPS (2 vCPU, 4 GB RAM, Ubuntu 24.04) costs approximately **
 
 ---
 
-## Contributing
+## Contributing & community
 
-Branch off `main`, open a pull request, and get one code-owner approval. CI must pass (`api` + `web` jobs). Do not push directly to `main`.
+Contributions are welcome under the **Apache-2.0** license!
+
+1. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and our **[Code of Conduct](CODE_OF_CONDUCT.md)**.
+2. Fork the repository, branch off `main`, and open a pull request using the PR template.
+3. Ensure CI passes (`api` + `web` jobs) and never commit `.env`, credentials, or real case data.
 
 Areas of ownership: **backend API**, **frontend**, **AI/RAG/document intelligence**, **infrastructure/DevOps**, **voice agent**, **integration/QA**.
 
-Report security vulnerabilities privately — do not open a public issue. Contact: **cto@terraseptsolutions.com**.
+Report security vulnerabilities privately per **[SECURITY.md](SECURITY.md)** — do not open a public issue. Contact: **[cto@terraseptsolutions.com](mailto:cto@terraseptsolutions.com)**.
 
 ---
 
@@ -420,12 +441,11 @@ Report security vulnerabilities privately — do not open a public issue. Contac
 
 ---
 
-Built with precision by **dev mwangi**
+Built and maintained by **dev mwangi ([@rickmwas](https://github.com/rickmwas))**  
+🏢 Sponsored by **TerraSept Solutions** — building civic infrastructure for East Africa  
+📧 [cto@terraseptsolutions.com](mailto:cto@terraseptsolutions.com)
 
-📧 [cto@terraseptsolutions.com](mailto:cto@terraseptsolutions.com)  
-🏢 **TerraSept Solutions** — building civic infrastructure for East Africa
-
-*TerraCase is proprietary software developed for the Advocates Complaints Commission, Kenya.*  
+*Licensed under the [Apache License 2.0](LICENSE) · See [NOTICE](NOTICE).*  
 *AI outputs are unverified assistance. Human review is required for all institutional decisions.*
 
 </div>

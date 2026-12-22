@@ -6,20 +6,21 @@ This guide covers the current local development setup. It does not describe a pr
 
 - Git.
 - Node.js supported by the installed Next.js and ESLint packages. ESLint 10 requires Node.js `^20.19`, `^22.13` or `>=24`.
-- Python 3.12 recommended for the API.
-- Docker Desktop/Engine with Compose, or separately managed PostgreSQL 16 and Redis 7.
+- Python 3.13 recommended for the API (3.12+ supported).
+- Docker Desktop/Engine with Compose, or separately managed PostgreSQL 16 (`pgvector`) and Redis 7.
 
 ## Clone and configure
 
 ```bash
-git clone https://github.com/okech-michael/Terracase.git
+git clone https://github.com/rickmwas/Terracase.git
 cd Terracase
 cp .env.example .env
+cp apps/api/.env.example apps/api/.env
 ```
 
-On Windows PowerShell use `Copy-Item .env.example .env`. The example values are for development. Replace the placeholder JWT secret for any non-development use; do not commit `.env` or real credentials.
+On Windows PowerShell use `Copy-Item .env.example .env`. The example values are for development. Replace `JWT_SECRET_KEY` with a strong random secret before any non-development use; do not commit `.env`, `.demo-accounts.txt`, or real credentials.
 
-`NEXT_PUBLIC_API_URL` controls the browser's API origin. The API reads settings through Pydantic Settings and `.env`; the database defaults to PostgreSQL at `localhost:5432`, while tests can use `TEST_DATABASE_URL` with SQLite.
+`NEXT_PUBLIC_API_URL` controls the browser's API origin. The API reads settings through Pydantic Settings and `.env`; `docker-compose.yml` exposes PostgreSQL on `localhost:5433` and Redis on `localhost:6380` (to avoid port collisions with other local databases), while unit tests default to `TEST_DATABASE_URL` with SQLite.
 
 ## Start database and cache
 
@@ -27,18 +28,20 @@ On Windows PowerShell use `Copy-Item .env.example .env`. The example values are 
 docker compose up -d postgres redis
 ```
 
-Compose exposes PostgreSQL and Redis on local ports. Its database credentials are not production credentials. Redis is currently configured but no worker consumes jobs.
+Compose exposes PostgreSQL (`pgvector/pgvector:pg16` on port `5433`) and Redis (`redis:7-alpine` on port `6380`). Its default credentials are for local development only.
 
-## Run the API
+## Run the API and background worker
 
 Windows PowerShell:
 
 ```powershell
 cd apps/api
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 alembic upgrade head
+python -m app.scripts.seed_demo
+python -m app.scripts.seed_institutional_corpus
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -46,14 +49,20 @@ macOS/Linux:
 
 ```bash
 cd apps/api
-python3.12 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 alembic upgrade head
+python -m app.scripts.seed_demo
+python -m app.scripts.seed_institutional_corpus
+python -m app.worker &
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API uses `DATABASE_URL` for migration/runtime connections. `TEST_DATABASE_URL` is used by test configuration. To create the first administrator, run `python -m app.scripts.bootstrap_admin` from `apps/api`; it prompts interactively for credentials.
+The API uses `DATABASE_URL` for migration/runtime connections. `TEST_DATABASE_URL` is used by unit test configuration.
+- `python -m app.scripts.seed_demo` creates demo accounts for all 8 roles and writes credentials to `apps/api/.demo-accounts.txt` (gitignored).
+- `python -m app.scripts.bootstrap_admin` interactively creates a single administrator account.
+- `python -m app.worker` runs the background job loop (document extraction, OCR, RAG indexing, email, TTS, and voice reminders).
 
 ## Run the web app
 
@@ -82,9 +91,10 @@ With the API virtual environment active and current directory `apps/api`:
 
 | Command | Purpose |
 |---|---|
-| `pytest -q` | Backend tests |
+| `pytest -q -m "not postgres"` | Fast backend unit tests (SQLite) |
+| `pytest -q -m postgres` | PostgreSQL + `pgvector` integration tests |
 | `alembic upgrade head` | Apply database migrations |
-| `alembic check` | Check model/schema drift where supported |
+| `alembic check` | Check model/schema drift |
 
 Automated browser end-to-end testing is not currently configured. A local page working does not verify permissions or the complete API lifecycle.
 
@@ -96,7 +106,7 @@ See [.env.example](../.env.example) for the canonical names and local examples.
 |---|---|
 | `APP_NAME`, `APP_ENV`, `API_V1_PREFIX` | Application identity, mode and API base |
 | `DATABASE_URL`, `TEST_DATABASE_URL` | Runtime and test database connections |
-| `REDIS_URL` | Future job/cache integration; not currently consumed by a worker |
+| `REDIS_URL` | Redis connection for distributed rate limiting and worker job queue |
 | `JWT_SECRET_KEY`, `JWT_ALGORITHM` | Access-token signing; use a strong secret outside local development |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`, `PASSWORD_RESET_EXPIRE_MINUTES` | Token/session expiry configuration |
 | `AUTH_COOKIE_NAME`, `AUTH_COOKIE_SECURE` | Refresh cookie settings; production HTTPS requires Secure cookies |
