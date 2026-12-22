@@ -5,7 +5,7 @@
   "author": "dev mwangi <cto@terraseptsolutions.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rickmwas/Terracase.git"
+    "url": "https://github.com/rickmwas/t-case.git"
   },
   "workspaces": ["apps/web"],
   "scripts": {

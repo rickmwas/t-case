@@ -63,8 +63,8 @@ AI output must be distinguished from evidence and human decisions. Do not send s
 Use the protected `main` branch as the stable integration target. Create short-lived branches using `feature/`, `fix/`, `docs/`, `test/` or `chore/` prefixes.
 
 ```bash
-git clone https://github.com/rickmwas/Terracase.git
-cd Terracase
+git clone https://github.com/rickmwas/t-case.git
+cd t-case
 git switch main
 git pull --ff-only origin main
 git switch -c feature/complaint-document-management

@@ -12,8 +12,8 @@ This guide covers the current local development setup. It does not describe a pr
 ## Clone and configure
 
 ```bash
-git clone https://github.com/rickmwas/Terracase.git
-cd Terracase
+git clone https://github.com/rickmwas/t-case.git
+cd t-case
 cp .env.example .env
 cp apps/api/.env.example apps/api/.env
 ```

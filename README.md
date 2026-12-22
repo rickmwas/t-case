@@ -325,8 +325,8 @@ Terracase/
 ### Path A — Full stack via Docker Compose (fastest for new users)
 
 ```bash
-git clone https://github.com/rickmwas/Terracase.git
-cd Terracase
+git clone https://github.com/rickmwas/t-case.git
+cd t-case
 cp .env.example .env              # PowerShell: Copy-Item .env.example .env
 # Edit .env and set a random JWT_SECRET_KEY (32+ chars), e.g. via: openssl rand -hex 32
 
